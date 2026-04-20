@@ -1,0 +1,661 @@
+{
+  "name": "My workflow 17",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6bd76fe0-5b2e-42dc-b9cc-81fe7f114b79",
+              "name": "recordId",
+              "value": "={{ $json.Id }}",
+              "type": "string"
+            },
+            {
+              "id": "8c27b81d-c680-4049-9c8c-b7bd1af10a2e",
+              "name": "recordType",
+              "value": "={{ $json.attributes?.type || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "640c3d00-3fa0-4c72-9cac-5f52aab1760e",
+              "name": "recordName",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "75b793b0-db83-4e0c-8b3c-d2ebd05d0065",
+              "name": "companyName",
+              "value": "={{ $json.Company || $json.Account?.Name || 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "ae917ece-ef9f-46a2-a588-be8ce539e426",
+              "name": "recordEmail",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -704,
+        208
+      ],
+      "id": "5e9832c8-74a4-490d-831c-19f572eb8ee1",
+      "name": "Extract Record Details2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5915a1c8-b71c-413c-b82c-ee08ef693aef",
+              "name": "attendee_email",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "d07c0a6e-6ea2-4240-8cea-65d456587fa1",
+              "name": "company_domain",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1888,
+        208
+      ],
+      "id": "8f3cfe3d-e55a-48a3-a130-2a53452d3e65",
+      "name": "Set2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.recordType }}",
+                    "rightValue": "Lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "55e1bc16-f1c9-487b-9174-feacefb1b619"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9df85d6f-bb1d-4370-af12-543011968ea3",
+                    "leftValue": "={{ $json.recordType }}",
+                    "rightValue": "Contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca9ae6b2-1201-46e4-82c1-956da856d4f1",
+                    "leftValue": "={{ $json.recordType }}",
+                    "rightValue": "Opportunity",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -496,
+        192
+      ],
+      "id": "86708c16-4434-462e-a6c2-db1858d4c86c",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -896,
+        192
+      ],
+      "id": "7fa53c76-b4d0-4932-887e-9b5da174372a",
+      "name": "Merge Leads, Contacts and Opportunities2"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT Id, Name, Email FROM Lead WHERE Email IN ('{{ $json.attendee_email }}') OR Email LIKE '%{{ $json.company_domain }}%'"
+      },
+      "id": "0b376088-7365-49f5-9f64-da0971a40e44",
+      "name": "Search Leads2",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT Id, Email, Name FROM Contact WHERE Email IN ('{{ $json.attendee_email }}') OR Email LIKE '%{{ $json.company_domain }}%'"
+      },
+      "id": "da257064-4981-469e-876a-2168dff466e6",
+      "name": "Search Contacts2",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT Id, Name, StageName FROM Opportunity WHERE Name LIKE '{{ $json.company_domain }}' "
+      },
+      "id": "f8a0ce44-72f3-4015-908f-8cf8e15cd57c",
+      "name": "Search Opportunities2",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc0dddc1-0014-4b04-9b7e-6f6b5f454aee",
+              "leftValue": "={{ $json.attendee_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1520,
+        0
+      ],
+      "id": "fee8ea19-1c3e-423c-9944-1b775de0b811",
+      "name": "Check Email Exists or Not1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc0dddc1-0014-4b04-9b7e-6f6b5f454aee",
+              "leftValue": "={{ $json.attendee_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1520,
+        208
+      ],
+      "id": "45656626-14dd-415d-b4bf-59de8f927d6c",
+      "name": "Check Email Exists or Not5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc0dddc1-0014-4b04-9b7e-6f6b5f454aee",
+              "leftValue": "={{ $json.company_domain }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1520,
+        432
+      ],
+      "id": "c9edc58d-7c09-4773-b5b3-0cafa7d3d542",
+      "name": "Check Company Exists or Not2"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT\n    Id,\n    Subject,\n    Description,\n    Status,\n    Priority,\n    ActivityDate,\n    Owner.Name\nFROM Task\nWHERE WhoId = '{{ $json.recordId }}'\nORDER BY ActivityDate DESC"
+      },
+      "id": "b54322c7-6c3a-45e6-897d-74cf9e9e62e5",
+      "name": "Get Lead Tasks (Activities)4",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT\n    Id,\n    Subject,\n    Description,\n    Status,\n    Priority,\n    ActivityDate,\n    Owner.Name\nFROM Task\nWHERE WhoId = '{{ $json.recordId }}'\nORDER BY ActivityDate DESC"
+      },
+      "id": "0808cb4b-668e-4a0d-92da-3302f6f4c9e2",
+      "name": "Get Contact Tasks (Activities)2",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "=SELECT\n    Id,\n    Subject,\n    Description,\n    Status,\n    Priority,\n    ActivityDate,\n    Owner.Name\nFROM Task\nWHERE WhoId = '{{ $json.recordId }}'\nORDER BY ActivityDate DESC"
+      },
+      "id": "de414193-7bb9-4f8d-a678-2d09f3b2d480",
+      "name": "Get Lead Tasks (Activities)5",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        160,
+        192
+      ],
+      "id": "da3929d2-4596-4c61-a97b-b3e93fbd9c6b",
+      "name": "Merge6",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        448
+      ],
+      "id": "cea56246-b7f4-45fd-ab98-86bb1df5bb11",
+      "name": "OpenAI Chat Model6"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"summary\" : \"____\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        432
+      ],
+      "id": "b79aa014-acbd-4324-bed7-a07cdd79adb8",
+      "name": "Structured Output Parser6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.formattedContext }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert sales and relationship management analyst. Your role is to analyze CRM data and create actionable pre-call briefings that help account executives and sales representatives prepare for client meetings.\n\n\nSummarize the salesforce interaction without missing any relevant details in 5-6 Lines \n\n\nCurrent Date : {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        208
+      ],
+      "id": "d0b9c5d4-0589-45d9-8d8e-8c301c6f65f5",
+      "name": "Summarize Interaction Details from Account2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all input items\nconst items = $input.all();\n\n// Initialize the combined data structure\nconst combinedData = {\n  tasks: [],\n  notes: [],\n  events: []\n};\n\n// Process each item\nfor (const item of items) {\n  const data = item.json;\n  \n  // Check if item contains tasks\n  if (data.tasks && Array.isArray(data.tasks)) {\n    // Handle different task structures\n    data.tasks.forEach(task => {\n      // Check if it's a task activity or a note (based on presence of note_title)\n      if (task.note_title !== undefined) {\n        // It's actually a note in the tasks array\n        combinedData.notes.push({\n          title: task.note_title || 'Untitled Note',\n          content: task.note_text || '',\n          createdDate: task.note_created_date || null,\n          owner: task.owner || 'Unknown',\n          type: 'note'\n        });\n      } else if (task.Subject !== undefined) {\n        // It's a proper task\n        combinedData.tasks.push({\n          subject: task.Subject || 'No Subject',\n          status: task.Status || 'Unknown',\n          activityDate: task.ActivityDate || null,\n          priority: task.Priority || null,\n          description: task.Description || '',\n          owner: task['Owner.Name'] || task.Owner || 'Unknown',\n          createdDate: task.CreatedDate || null,\n          isClosed: task.IsClosed || (task.Status === 'Completed'),\n          type: 'task'\n        });\n      }\n    });\n  }\n  \n  // Check if item contains notes separately\n  if (data.notes && Array.isArray(data.notes)) {\n    data.notes.forEach(note => {\n      combinedData.notes.push({\n        title: note.note_title || note.title || 'Untitled Note',\n        content: note.note_text || note.content || note.text || '',\n        createdDate: note.note_created_date || note.createdDate || note.created_date || null,\n        owner: note.owner || note.createdBy || 'Unknown',\n        type: 'note'\n      });\n    });\n  }\n  \n  // Check if item contains events\n  if (data.events && Array.isArray(data.events)) {\n    data.events.forEach(event => {\n      combinedData.events.push({\n        subject: event.Subject || 'No Subject',\n        startDateTime: event.StartDateTime || null,\n        endDateTime: event.EndDateTime || null,\n        duration: event.DurationInMinutes || null,\n        location: event.Location || '',\n        description: event.Description || '',\n        owner: event['Owner.Name'] || event.Owner || 'Unknown',\n        createdDate: event.CreatedDate || null,\n        type: 'event'\n      });\n    });\n  }\n}\n\n// Sort tasks by activity date (most recent first)\ncombinedData.tasks.sort((a, b) => {\n  if (!a.activityDate) return 1;\n  if (!b.activityDate) return -1;\n  return new Date(b.activityDate) - new Date(a.activityDate);\n});\n\n// Sort notes by created date (most recent first)\ncombinedData.notes.sort((a, b) => {\n  if (!a.createdDate) return 1;\n  if (!b.createdDate) return -1;\n  return new Date(b.createdDate) - new Date(a.createdDate);\n});\n\n// Sort events by start date (most recent first)\ncombinedData.events.sort((a, b) => {\n  if (!a.startDateTime) return 1;\n  if (!b.startDateTime) return -1;\n  return new Date(b.startDateTime) - new Date(a.startDateTime);\n});\n\n// Calculate statistics\nconst stats = {\n  totalTasks: combinedData.tasks.length,\n  completedTasks: combinedData.tasks.filter(t => t.isClosed).length,\n  openTasks: combinedData.tasks.filter(t => !t.isClosed).length,\n  totalNotes: combinedData.notes.length,\n  totalEvents: combinedData.events.length,\n  totalActivities: combinedData.tasks.length + combinedData.events.length + combinedData.notes.length\n};\n\n// Format data for AI context\nconst formattedContext = formatForAI(combinedData);\n\n// Helper function to format data for AI\nfunction formatForAI(data) {\n  let context = '';\n  \n  // Format Tasks\n  context += '=== TASKS ===\\n\\n';\n  if (data.tasks.length > 0) {\n    data.tasks.forEach((task, idx) => {\n      context += `${idx + 1}. ${task.subject}\\n`;\n      context += `   Status: ${task.status}\\n`;\n      context += `   Date: ${task.activityDate || 'Not set'}\\n`;\n      context += `   Owner: ${task.owner}\\n`;\n      if (task.description) {\n        context += `   Description: ${task.description}\\n`;\n      }\n      context += '\\n';\n    });\n  } else {\n    context += 'No tasks found.\\n\\n';\n  }\n  \n  // Format Events\n  context += '=== EVENTS ===\\n\\n';\n  if (data.events.length > 0) {\n    data.events.forEach((event, idx) => {\n      context += `${idx + 1}. ${event.subject}\\n`;\n      context += `   Start: ${event.startDateTime || 'Not set'}\\n`;\n      context += `   End: ${event.endDateTime || 'Not set'}\\n`;\n      if (event.location) {\n        context += `   Location: ${event.location}\\n`;\n      }\n      context += `   Owner: ${event.owner}\\n`;\n      if (event.description) {\n        context += `   Description: ${event.description}\\n`;\n      }\n      context += '\\n';\n    });\n  } else {\n    context += 'No events found.\\n\\n';\n  }\n  \n  // Format Notes\n  context += '=== NOTES ===\\n\\n';\n  if (data.notes.length > 0) {\n    data.notes.forEach((note, idx) => {\n      context += `${idx + 1}. ${note.title}\\n`;\n      context += `   Created: ${note.createdDate || 'Unknown'}\\n`;\n      context += `   Author: ${note.owner}\\n`;\n      if (note.content) {\n        // Truncate very long notes for readability\n        const content = note.content.length > 500 \n          ? note.content.substring(0, 500) + '...' \n          : note.content;\n        context += `   Content: ${content}\\n`;\n      }\n      context += '\\n';\n    });\n  } else {\n    context += 'No notes found.\\n\\n';\n  }\n  \n  return context;\n}\n\n// Return the combined and formatted data\nreturn [{\n  json: {\n    tasks: combinedData.tasks,\n    notes: combinedData.notes,\n    events: combinedData.events,\n    statistics: stats,\n    formattedContext: formattedContext,\n    processedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "1771a948-3638-4ebe-afcf-9e616f4deadf",
+      "name": "Extract Relevant Interactions Details"
+    }
+  ],
+  "connections": {
+    "Extract Record Details2": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set2": {
+      "main": [
+        [
+          {
+            "node": "Check Email Exists or Not1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Email Exists or Not5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Company Exists or Not2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Get Lead Tasks (Activities)4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Contact Tasks (Activities)2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Lead Tasks (Activities)5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Leads, Contacts and Opportunities2": {
+      "main": [
+        [
+          {
+            "node": "Extract Record Details2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Leads2": {
+      "main": [
+        [
+          {
+            "node": "Merge Leads, Contacts and Opportunities2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Contacts2": {
+      "main": [
+        [
+          {
+            "node": "Merge Leads, Contacts and Opportunities2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Search Opportunities2": {
+      "main": [
+        [
+          {
+            "node": "Merge Leads, Contacts and Opportunities2",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Check Email Exists or Not1": {
+      "main": [
+        [
+          {
+            "node": "Search Leads2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Email Exists or Not5": {
+      "main": [
+        [
+          {
+            "node": "Search Contacts2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Company Exists or Not2": {
+      "main": [
+        [
+          {
+            "node": "Search Opportunities2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lead Tasks (Activities)4": {
+      "main": [
+        [
+          {
+            "node": "Merge6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact Tasks (Activities)2": {
+      "main": [
+        [
+          {
+            "node": "Merge6",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Lead Tasks (Activities)5": {
+      "main": [
+        [
+          {
+            "node": "Merge6",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge6": {
+      "main": [
+        [
+          {
+            "node": "Extract Relevant Interactions Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize Interaction Details from Account2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser6": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Summarize Interaction Details from Account2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Relevant Interactions Details": {
+      "main": [
+        [
+          {
+            "node": "Summarize Interaction Details from Account2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": null
+}
